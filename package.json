@@ -1,0 +1,28 @@
+{
+  "name": "qualiadept-s16-mocking",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QualiAdept S16 – API Mocking with Playwright and TypeScript",
+  "scripts": {
+    "test": "playwright test",
+    "test:tracker": "playwright test --project=\"task-tracker-*\"",
+    "test:exemple": "playwright test --project=s16-exemple",
+    "test:sesiune": "playwright test --project=s16-sesiune",
+    "test:demo": "playwright test --project=demo-mocking",
+    "test:playground": "playwright test --project=playground",
+    "test:tema": "playwright test --project=tema",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "check:hygiene": "node scripts/check-hygiene.mjs",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.0.0",
+    "serve": "^14.2.0",
+    "typescript": "^7.1.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
