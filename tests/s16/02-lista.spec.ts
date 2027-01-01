@@ -131,8 +131,11 @@ test.describe('2.4 the empty list (TT-63)', () => {
 
     await tracker.goto();
 
-    // The desired behaviour; today it does not exist
-    await expect(page.getByText('Nu ai niciun task')).toBeVisible();
+    // The desired behaviour; today it does not exist. Short timeout: the
+    // message would appear at once, and the test ends before the pop-up
+    await expect(page.getByText('Nu ai niciun task')).toBeVisible({
+      timeout: 1_000,
+    });
   });
 });
 

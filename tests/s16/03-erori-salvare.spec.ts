@@ -70,8 +70,11 @@ test.describe('3.3 adding a task fails', () => {
     });
     await tracker.addTask('Save: I expect a message');
 
-    // The class has no locator for the message: we look for it directly
-    await expect(page.getByText(MESSAGES.saveError)).toBeVisible();
+    // The class has no locator for the message: we look for it directly.
+    // Short timeout: the test ends before the pop-up (2–6 s)
+    await expect(page.getByText(MESSAGES.saveError)).toBeVisible({
+      timeout: 1_000,
+    });
   });
 
   test('POST with 200 instead of 201 draws nothing', async ({ page }) => {
