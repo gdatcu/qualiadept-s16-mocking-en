@@ -1,0 +1,61 @@
+name: S16 verify (Quick)
+on:
+  push:
+    branches: [ci/verify-s16]
+  workflow_dispatch:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CI: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: npm install
+        run: npm install 2>&1 | tee install.txt; exit ${PIPESTATUS[0]}
+      - name: versions
+        run: |
+          { node -v; npx playwright --version; npx tsc -v; } 2>&1 | tee versions.txt
+      - name: playwright install
+        run: npx playwright install --with-deps
+      - name: check:hygiene
+        continue-on-error: true
+        run: set -o pipefail; npm run check:hygiene 2>&1 | tee hygiene.txt
+      - name: typecheck
+        continue-on-error: true
+        run: set -o pipefail; npm run typecheck 2>&1 | tee typecheck.txt
+      - name: list
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          npx playwright test --list 2>&1 | tee list.txt
+          { echo '--- s16-sesiune'; npx playwright test --list --project=s16-sesiune
+            echo '--- task-tracker-chromium'; npx playwright test --list --project=task-tracker-chromium | tail -n 3
+            echo '--- tema'; npx playwright test --list --project=tema | tail -n 8
+          } 2>&1 | tee list-extra.txt
+      - name: tests (live)
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results.json
+        run: set -o pipefail; npx playwright test --reporter=list,json 2>&1 | tee tests.txt
+      - name: tests (local copy v1.4)
+        continue-on-error: true
+        env:
+          BASE_URL: http://localhost:3000
+          PLAYWRIGHT_JSON_OUTPUT_NAME: results-local.json
+        run: set -o pipefail; npx playwright test --project=task-tracker-chromium --project=s16-exemple --project=s16-sesiune --reporter=list,json 2>&1 | tee tests-local.txt
+      - name: report
+        if: always()
+        run: node .github/s16-report.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: s16-results
+          path: |
+            *.txt
+            results*.json
+            test-results/
+          retention-days: 7
